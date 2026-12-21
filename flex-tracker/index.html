@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>£65 Flex Tracker</title>
+<style>
+/* Tokens adapted from the apple-web-design skill (assets/apple-style.css). */
+:root {
+  color-scheme: light dark;
+  --bg-grouped: #f2f2f7;
+  --bg-cell: #ffffff;
+  --bg-elevated: #f2f2f7;
+  --label: #000000;
+  --label-2: rgba(60, 60, 67, 0.73);
+  --label-3: rgba(60, 60, 67, 0.3);
+  --label-4: rgba(60, 60, 67, 0.18);
+  --placeholder: rgba(60, 60, 67, 0.76);
+  --separator: rgba(60, 60, 67, 0.29);
+  --fill: rgba(120, 120, 128, 0.2);
+  --fill-2: rgba(120, 120, 128, 0.12);
+  --segment-selected: #ffffff;
+  --segment-track: rgba(118, 118, 128, 0.12);
+  --accent: #007aff;
+  --accent-fill: #0071ec;
+  --accent-text: #0062ce;
+  --destructive-fill: #d70015;
+  /* Status: text colours checked at >= 4.5:1 on cell and on their tint */
+  --pos: #34c759;
+  --pos-text: #1a7a39;
+  --pos-tint: rgba(52, 199, 89, 0.14);
+  --neg: #ff3b30;
+  --neg-text: #c8261c;
+  --neg-tint: rgba(255, 59, 48, 0.12);
+  --glass-bg: rgba(242, 242, 247, 0.72);
+  --glass-border: rgba(60, 60, 67, 0.12);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-large-title: 2.125rem;
+  --text-title-2: 1.375rem;
+  --text-headline: 1.0625rem;
+  --text-body: 1.0625rem;
+  --text-subhead: 0.9375rem;
+  --text-footnote: 0.8125rem;
+  --text-caption-1: 0.75rem;
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-grouped: #000000;
+    --bg-cell: #1c1c1e;
+    --bg-elevated: #1c1c1e;
+    --label: #ffffff;
+    --label-2: rgba(235, 235, 245, 0.6);
+    --label-3: rgba(235, 235, 245, 0.3);
+    --label-4: rgba(235, 235, 245, 0.16);
+    --placeholder: rgba(235, 235, 245, 0.6);
+    --separator: rgba(84, 84, 88, 0.6);
+    --fill: rgba(120, 120, 128, 0.36);
+    --fill-2: rgba(120, 120, 128, 0.24);
+    --segment-selected: #636366;
+    --segment-track: rgba(118, 118, 128, 0.24);
+    --accent: #0a84ff;
+    --accent-fill: #0974df;
+    --accent-text: #3f9eff;
+    --destructive-fill: #d70015;
+    --pos: #30d158;
+    --pos-text: #30d158;
+    --pos-tint: rgba(48, 209, 88, 0.18);
+    --neg: #ff453a;
+    --neg-text: #ff6961;
+    --neg-tint: rgba(255, 69, 58, 0.18);
+    --glass-bg: rgba(28, 28, 30, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.1);
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --label-2: rgba(60, 60, 67, 0.85); --separator: rgba(60, 60, 67, 0.6); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --label-2: rgba(235, 235, 245, 0.8); --separator: rgba(235, 235, 245, 0.45); }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; font-size: 100%; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: 1.3;
+  color: var(--label);
+  background: var(--bg-grouped);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Toolbar (floating layer: the only glass on the page) ---------- */
+.toolbar {
+  position: sticky; top: 0; z-index: 10;
+  padding: calc(env(safe-area-inset-top) + 8px) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--glass-border);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .toolbar { background: var(--bg-elevated); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.toolbar-inner {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.week-nav { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.week-label {
+  min-width: 0; text-align: center; padding: 0 4px;
+  font-weight: 600; font-size: var(--text-headline); white-space: nowrap;
+}
+.week-label small { display: block; font-weight: 400; font-size: var(--text-caption-1); color: var(--label-2); }
+.icon-btn {
+  position: relative; display: inline-grid; place-items: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: none; color: var(--accent-text); cursor: pointer;
+}
+.icon-btn:hover { background: var(--fill-2); }
+.icon-btn svg { width: 22px; height: 22px; }
+.toolbar-actions { display: flex; align-items: center; gap: 4px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; min-width: 44px; padding: 0 18px;
+  border: 0; border-radius: var(--radius-pill, 999px);
+  font-weight: 600; font-size: var(--text-subhead); cursor: pointer;
+  transition: transform .15s ease-out, opacity .15s ease-out;
+}
+.btn:active { transform: scale(0.97); opacity: .85; }
+.btn--tinted { background: var(--fill-2); color: var(--accent-text); }
+.btn--prominent { background: var(--accent-fill); color: #fff; }
+.btn--plain { background: none; color: var(--accent-text); font-weight: 400; padding: 0 10px; }
+.btn--destructive-plain { background: none; color: var(--neg-text); font-weight: 400; padding: 0 10px; }
+.btn--destructive { background: var(--destructive-fill); color: #fff; }
+
+/* ---------- Page ---------- */
+main {
+  max-width: 1180px; margin: 0 auto;
+  padding: 8px max(16px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 40px) max(16px, env(safe-area-inset-left));
+}
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 12px 4px 20px; flex-wrap: wrap; }
+h1 { font-size: var(--text-large-title); font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.15; }
+.subtitle { margin: 4px 0 0; color: var(--label-2); font-size: var(--text-subhead); }
+.this-week[hidden] { display: none; }
+
+.section-header {
+  margin: 28px 16px 8px; font-size: var(--text-footnote); font-weight: 400;
+  color: var(--label-2); text-transform: uppercase; letter-spacing: 0;
+}
+.section-footer { margin: 8px 16px 0; font-size: var(--text-footnote); color: var(--label-2); }
+.card { background: var(--bg-cell); border-radius: var(--radius-lg); }
+
+/* ---------- Week summary: the signature element ---------- */
+.summary { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.stat { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+.stat-label { font-size: var(--text-subhead); color: var(--label-2); }
+.stat-value { font-size: var(--text-title-2); font-weight: 700; letter-spacing: -0.01em; }
+.stat-detail { font-size: var(--text-footnote); color: var(--label-2); }
+
+.days-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 14px; }
+.day-pill {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 2px; min-height: 64px; border-radius: var(--radius-md);
+  background: var(--fill-2); border: 0; cursor: pointer; text-align: center;
+}
+.day-pill .d { font-size: var(--text-caption-1); color: var(--label-2); font-weight: 600; }
+.day-pill .s { font-size: var(--text-caption-1); font-weight: 600; }
+.day-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--label-4); }
+.day-pill[data-status="within"] { background: var(--pos-tint); }
+.day-pill[data-status="within"] .s { color: var(--pos-text); }
+.day-pill[data-status="within"] .dot { background: var(--pos); }
+.day-pill[data-status="over"] { background: var(--neg-tint); }
+.day-pill[data-status="over"] .s { color: var(--neg-text); }
+.day-pill[data-status="over"] .dot { background: var(--neg); }
+.day-pill[data-status="on"] .s { color: var(--label); }
+.day-pill[data-status="none"] .s { color: var(--label-2); font-weight: 400; }
+.day-pill[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* ---------- Status text (never colour alone: always a word or sign) ---------- */
+.pos { color: var(--pos-text); }
+.neg { color: var(--neg-text); }
+.muted { color: var(--label-2); }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+  font-size: var(--text-caption-1); font-weight: 600; white-space: nowrap;
+}
+.badge.pos { background: var(--pos-tint); }
+.badge.neg { background: var(--neg-tint); }
+.badge.muted { background: var(--fill-2); }
+
+/* ---------- Wide layout: the spreadsheet grid ---------- */
+.grid-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.grid { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 860px; }
+.grid th, .grid td { padding: 6px 6px; text-align: right; vertical-align: middle; }
+.grid thead th {
+  font-size: var(--text-footnote); font-weight: 600; color: var(--label-2);
+  padding-top: 14px; padding-bottom: 10px; border-bottom: 0.5px solid var(--separator);
+}
+.grid thead th.today { color: var(--accent-text); }
+.grid th[scope="row"] {
+  text-align: left; font-weight: 400; padding-left: 18px; white-space: nowrap; width: 190px;
+}
+.grid th[scope="row"] .hint { display: block; font-size: var(--text-caption-1); color: var(--label-2); font-weight: 400; margin-top: 2px; }
+.grid td.total, .grid th.total { padding-right: 18px; font-weight: 600; width: 120px; }
+.grid tr.calc th[scope="row"], .grid tr.calc td { font-weight: 600; }
+.grid tr.group-end td, .grid tr.group-end th { border-bottom: 0.5px solid var(--separator); padding-bottom: 12px; }
+.grid tr.group-start td, .grid tr.group-start th { padding-top: 12px; }
+.grid tbody tr:last-child td, .grid tbody tr:last-child th { border-bottom: 0; padding-bottom: 14px; }
+.grid .group-title th {
+  text-align: left; padding: 16px 18px 4px; font-size: var(--text-footnote); font-weight: 600;
+  color: var(--label-2); text-transform: uppercase;
+}
+.cell-input, .cell-select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 0 10px;
+  border: 0; border-radius: var(--radius-sm); background: var(--fill-2);
+  text-align: right; font-size: var(--text-body); font-variant-numeric: tabular-nums;
+}
+.cell-select { text-align: left; padding: 0 6px; font-size: var(--text-subhead); cursor: pointer; }
+.cell-input::placeholder { color: var(--placeholder); }
+.cell-input:focus, .cell-select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.cell-value { display: inline-block; min-height: 22px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Narrow layout: one day at a time as a grouped list ---------- */
+.narrow { display: none; }
+.segmented {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 2px;
+  border-radius: 9px; background: var(--segment-track);
+}
+.segmented button {
+  position: relative; min-height: 34px; border: 0; border-radius: 7px; background: none;
+  font-size: var(--text-subhead); font-weight: 500; cursor: pointer;
+}
+.segmented button::before { content: ""; position: absolute; inset: -5px -1px; }
+.segmented button[aria-pressed="true"] { background: var(--segment-selected); box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 3px 8px rgba(0,0,0,.06); font-weight: 600; }
+.list { background: var(--bg-cell); border-radius: var(--radius-lg); overflow: hidden; }
+.row {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; padding: 6px 16px;
+}
+.row + .row::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 0.5px; background: var(--separator);
+}
+.row label, .row .row-label { flex: 1; }
+.row .row-value { font-variant-numeric: tabular-nums; text-align: right; }
+.row .cell-input, .row .cell-select { width: 9.5rem; flex: none; }
+.row.calc .row-label, .row.calc .row-value { font-weight: 600; }
+
+@media (max-width: 899px) {
+  .wide { display: none; }
+  .narrow { display: block; }
+  .summary { grid-template-columns: 1fr 1fr; }
+  .summary .stat:first-child { grid-column: 1 / -1; }
+  .stat { padding: 14px 16px; }
+  h1 { font-size: 1.75rem; }
+}
+@media (max-width: 420px) {
+  .summary { grid-template-columns: 1fr; }
+  .days-strip { gap: 4px; padding: 10px; }
+  .day-pill .s { font-size: 0.6875rem; }
+  .toolbar-actions .btn-text { display: none; }
+}
+
+/* ---------- Sheets and alerts (<dialog>) ---------- */
+dialog {
+  border: 0; padding: 0; color: var(--label); background: var(--bg-grouped);
+  width: min(560px, 100vw); max-height: min(92dvh, 760px);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.35); }
+dialog[open] { animation: sheet-in .35s var(--ease-sheet); }
+@keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (max-width: 599px) {
+  dialog.sheet {
+    margin: auto 0 0; width: 100vw; max-width: 100vw;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+.sheet-bar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  padding: 8px 8px; position: sticky; top: 0; background: var(--bg-grouped); z-index: 1;
+}
+.sheet-bar h2 { margin: 0; font-size: var(--text-headline); font-weight: 600; text-align: center; }
+.sheet-bar .end { justify-self: end; }
+.sheet-body { padding: 0 16px 24px; overflow-y: auto; }
+.sheet-body .section-header:first-child { margin-top: 8px; }
+.field {
+  width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-sm);
+  background: var(--fill-2); font-size: var(--text-body);
+}
+.field:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.team-row .field { flex: 1; }
+.alert { width: min(300px, 90vw); text-align: center; background: var(--bg-cell); }
+.alert h2 { margin: 20px 16px 4px; font-size: var(--text-headline); }
+.alert p { margin: 0 16px 16px; font-size: var(--text-footnote); color: var(--label-2); }
+.alert-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 0.5px solid var(--separator); }
+.alert-actions button { min-height: 44px; border: 0; background: none; font-size: var(--text-body); cursor: pointer; }
+.alert-actions button + button { border-left: 0.5px solid var(--separator); }
+.alert-actions .cancel { color: var(--accent-text); font-weight: 600; }
+.alert-actions .destroy { color: var(--neg-text); }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px);
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--bg-cell); color: var(--label); padding: 10px 18px; border-radius: 999px;
+  box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: var(--text-subhead); font-weight: 500;
+  transition: transform .3s var(--ease-sheet), opacity .3s ease-out;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+@media print {
+  .toolbar, .narrow, .title-row .btn, .no-print { display: none !important; }
+  .wide { display: block !important; }
+  body { background: #fff; color: #000; }
+  .card { border: 1px solid #ccc; }
+  .cell-input, .cell-select { background: none; appearance: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="toolbar-inner">
+    <nav class="week-nav" aria-label="Week">
+      <button class="icon-btn" id="prevWeek" type="button" aria-label="Previous week">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="week-label" aria-live="polite"><span id="weekRange">—</span><small id="weekSub">Week</small></div>
+      <button class="icon-btn" id="nextWeek" type="button" aria-label="Next week">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+    <div class="toolbar-actions">
+      <button class="btn btn--plain" id="exportBtn" type="button" aria-label="Export CSV">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+        <span class="btn-text">Export</span>
+      </button>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="title-row">
+    <div>
+      <h1><span id="titleRate">£65</span> Flex</h1>
+      <p class="subtitle">Sales and labour hours against forecast, flexed every <span id="subRate">£65</span>.</p>
+    </div>
+    <button class="btn btn--tinted this-week" id="thisWeek" type="button" hidden>Go to This Week</button>
+  </div>
+
+  <!-- Week at a glance -->
+  <h2 class="section-header" id="summaryHead">Week at a glance</h2>
+  <section class="summary" aria-labelledby="summaryHead">
+    <div class="card stat">
+      <span class="stat-label">Labour flex</span>
+      <span class="stat-value" id="sumFlex">—</span>
+      <span class="stat-detail" id="sumFlexDetail">Enter actuals to see how hours tracked sales.</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Sales vs forecast</span>
+      <span class="stat-value num" id="sumSales">—</span>
+      <span class="stat-detail num" id="sumSalesDetail">&nbsp;</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Hours vs forecast</span>
+      <span class="stat-value num" id="sumHours">—</span>
+      <span class="stat-detail num" id="sumHoursDetail">&nbsp;</span>
+    </div>
+  </section>
+  <div class="card days-strip" id="daysStrip" role="group" aria-label="Flex status by day" style="margin-top:12px"></div>
+
+  <!-- Wide: the spreadsheet as a grid -->
+  <div class="wide">
+    <h2 class="section-header" id="gridHead">Daily figures</h2>
+    <div class="card grid-wrap">
+      <table class="grid" aria-labelledby="gridHead">
+        <thead><tr id="gridHeadRow"><th scope="col" style="text-align:left;padding-left:18px">Day</th></tr></thead>
+        <tbody id="gridBody"></tbody>
+      </table>
+    </div>
+    <p class="section-footer">Variance shows once an actual is entered. Green: hours rose less (or fell more) than sales allowed. Red: hours ran over what the sales variance allowed.</p>
+  </div>
+
+  <!-- Narrow: one day at a time -->
+  <div class="narrow">
+    <h2 class="section-header" id="dayHead">Day</h2>
+    <div class="segmented" id="daySeg" role="group" aria-label="Choose day"></div>
+    <div id="dayDetail"></div>
+  </div>
+</main>
+
+<!-- Settings sheet -->
+<dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
+  <form method="dialog">
+    <div class="sheet-bar">
+      <span></span>
+      <h2 id="settingsTitle">Settings</h2>
+      <button class="btn btn--plain end" value="done" style="font-weight:600">Done</button>
+    </div>
+  </form>
+  <div class="sheet-body">
+    <h3 class="section-header">Flex rate</h3>
+    <div class="list">
+      <div class="row">
+        <label for="rateInput">One labour hour per</label>
+        <input class="cell-input" id="rateInput" inputmode="decimal" autocomplete="off" aria-describedby="rateHelp">
+      </div>
+    </div>
+    <p class="section-footer" id="rateHelp">Each £ of sales above or below forecast, divided by this, gives the hours the rota can flex.</p>
+
+    <h3 class="section-header">Managers on duty</h3>
+    <div class="list" id="teamList"></div>
+    <form class="list" id="addTeam" style="margin-top:8px">
+      <div class="row team-row">
+        <label class="visually-hidden" for="newName">New name</label>
+        <input class="field" id="newName" placeholder="Add a name" autocomplete="off" maxlength="40">
+        <button class="btn btn--tinted" type="submit">Add</button>
+      </div>
+    </form>
+    <p class="section-footer">These names fill the MOD AM and MOD PM menus.</p>
+
+    <h3 class="section-header">This week</h3>
+    <div class="list">
+      <div class="row"><button class="btn btn--plain" id="printBtn" type="button" style="padding:0">Print Week</button></div>
+      <div class="row"><button class="btn btn--destructive-plain" id="clearBtn" type="button" style="padding:0">Clear This Week…</button></div>
+    </div>
+    <p class="section-footer">Figures are saved in this browser only. Export a CSV to keep a copy or share it.</p>
+  </div>
+</dialog>
+
+<!-- Destructive confirmation -->
+<dialog class="alert" id="confirmClear" aria-labelledby="clearTitle" aria-describedby="clearMsg">
+  <form method="dialog">
+    <h2 id="clearTitle">Clear this week?</h2>
+    <p id="clearMsg">All forecasts, actuals and managers for this week will be removed. This can’t be undone.</p>
+    <div class="alert-actions">
+      <button class="cancel" value="cancel" autofocus>Cancel</button>
+      <button class="destroy" value="clear">Clear</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  const STORE = "flexTracker.v1";
+  const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const DEFAULT_TEAM = ["Rohat", "Liliana", "Karina", "Lorenzo", "Daniel", "Oskar"];
+  const FIELDS = ["fs", "as", "fh", "ah", "am", "pm"]; // forecast/actual sales, forecast/actual hours, MOD AM/PM
+
+  // ---------- State ----------
+  let db = load();
+  let weekStart = mondayOf(new Date());
+  let selectedDay = (new Date().getDay() + 6) % 7;
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORE));
+      if (d && d.weeks) return Object.assign({ rate: 65, team: DEFAULT_TEAM.slice() }, d);
+    } catch (e) { /* fall through */ }
+    return { rate: 65, team: DEFAULT_TEAM.slice(), weeks: {} };
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(db)); }
+    catch (e) { toast("Couldn’t save in this browser"); }
+  }
+
+  // ---------- Dates ----------
+  function mondayOf(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function key(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  const fmtDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+  const fmtDayYear = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+  function week() {
+    const k = key(weekStart);
+    if (!db.weeks[k]) {
+      const w = {};
+      FIELDS.forEach(f => (w[f] = Array(7).fill("")));
+      return w; // not stored until something is entered
+    }
+    return db.weeks[k];
+  }
+  function setValue(field, day, value) {
+    const k = key(weekStart);
+    if (!db.weeks[k]) db.weeks[k] = week();
+    db.weeks[k][field][day] = value;
+    const empty = FIELDS.every(f => db.weeks[k][f].every(v => v === ""));
+    if (empty) delete db.weeks[k];
+    save();
+  }
+
+  // ---------- Maths (mirrors the spreadsheet) ----------
+  const num = v => { const n = parseFloat(String(v).replace(/[£,\s]/g, "")); return isFinite(n) ? n : null; };
+  const has = v => num(v) !== null;
+
+  function dayCalc(w, i) {
+    const fs = num(w.fs[i]) ?? 0, fh = num(w.fh[i]) ?? 0;
+    const as = num(w.as[i]), ah = num(w.ah[i]);
+    const salesVar = as === null ? null : as - fs;             // Variance = Actual − Forecast
+    const hoursVar = ah === null ? null : ah - fh;
+    const target = salesVar === null ? null : salesVar / db.rate; // Target variance = sales variance ÷ £65
+    let status = "none";
+    if (hoursVar !== null && target !== null) {
+      const diff = round1(hoursVar) - round1(target);
+      status = diff > 0 ? "over" : diff < 0 ? "within" : "on";
+    }
+    return { fs, fh, as, ah, salesVar, hoursVar, target, status };
+  }
+  function weekCalc(w) {
+    const days = DAYS.map((_, i) => dayCalc(w, i));
+    const sum = (sel) => days.reduce((a, d) => a + (sel(d) ?? 0), 0);
+    const any = (sel) => days.some(d => sel(d) !== null);
+    const t = {
+      fs: sum(d => d.fs), fh: sum(d => d.fh),
+      as: any(d => d.as) ? sum(d => d.as) : null,
+      ah: any(d => d.ah) ? sum(d => d.ah) : null,
+      salesVar: any(d => d.salesVar) ? sum(d => d.salesVar) : null,
+      hoursVar: any(d => d.hoursVar) ? sum(d => d.hoursVar) : null,
+      fsReported: sum(d => (d.as === null ? null : d.fs)),
+      fhReported: sum(d => (d.ah === null ? null : d.fh)),
+    };
+    t.target = t.salesVar === null ? null : t.salesVar / db.rate;
+    t.status = "none";
+    if (t.hoursVar !== null && t.target !== null) {
+      const diff = round1(t.hoursVar) - round1(t.target);
+      t.status = diff > 0 ? "over" : diff < 0 ? "within" : "on";
+    }
+    t.days = days;
+    return t;
+  }
+  const round1 = n => Math.round(n * 10) / 10;
+
+  // ---------- Formatting ----------
+  const gbp = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+  const hrs = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const money = n => (n < 0 ? "−" : "") + gbp.format(Math.abs(Math.round(n)));
+  const signedMoney = n => (Math.round(n) > 0 ? "+" : "") + money(n);
+  const hours = n => (round1(n) < 0 ? "−" : "") + hrs.format(Math.abs(n));
+  const signedHours = n => (round1(n) > 0 ? "+" : "") + hours(n);
+  const tone = n => (n === null ? "muted" : Math.round(n) > 0 ? "pos" : Math.round(n) < 0 ? "neg" : "");
+  const STATUS_TEXT = { within: "Within flex", over: "Over flex", on: "On target", none: "No actuals" };
+  const STATUS_SHORT = { within: "✓ In", over: "▲ Over", on: "= On", none: "—" };
+  const STATUS_CLASS = { within: "pos", over: "neg", on: "muted", none: "muted" };
+  function statusBadge(s) {
+    return `<span class="badge ${STATUS_CLASS[s]}">${s === "within" ? "✓" : s === "over" ? "▲" : s === "on" ? "=" : ""} ${STATUS_TEXT[s]}</span>`;
+  }
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---------- Rendering ----------
+  const $ = id => document.getElementById(id);
+
+  const ROWS = [
+    { group: "Sales" },
+    { field: "fs", label: "Forecast sales", hint: "GM enters for the week", kind: "money", start: true },
+    { field: "as", label: "Actual sales", hint: "MOD enters at end of day", kind: "money" },
+    { calc: "salesVar", label: "Variance", kind: "money", end: true },
+    { group: "Labour hours" },
+    { field: "fh", label: "Forecast hours", hint: "GM enters for the week", kind: "hours", start: true },
+    { field: "ah", label: "Actual hours", hint: "MOD enters at end of day", kind: "hours" },
+    { calc: "hoursVar", label: "Variance", kind: "hours" },
+    { calc: "target", label: "Target variance", hint: "Hours allowed by sales", kind: "hours", end: true },
+    { group: "Manager on duty" },
+    { field: "am", label: "MOD AM", hint: "At open", kind: "mod", start: true },
+    { field: "pm", label: "MOD PM", hint: "At close", kind: "mod" },
+  ];
+
+  function inputHTML(field, day, kind, value, labelText) {
+    if (kind === "mod") {
+      const names = db.team.slice();
+      if (value && !names.includes(value)) names.push(value);
+      return `<select class="cell-select" data-field="${field}" data-day="${day}" aria-label="${esc(labelText)}">
+        <option value="">—</option>${names.map(n => `<option${n === value ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>`;
+    }
+    const ph = (field === "fs" || field === "fh") ? "0" : "";
+    return `<input class="cell-input" data-field="${field}" data-day="${day}" inputmode="decimal" autocomplete="off"
+      enterkeyhint="next" value="${esc(value)}" placeholder="${ph}" aria-label="${esc(labelText)}">`;
+  }
+
+  function calcCell(kind, calc, d, isTarget) {
+    const v = d[calc];
+    if (v === null) return `<span class="cell-value muted">—</span>`;
+    if (kind === "money") return `<span class="cell-value ${tone(v)}">${signedMoney(v)}</span>`;
+    if (calc === "hoursVar") {
+      const cls = d.status === "over" ? "neg" : d.status === "within" ? "pos" : "";
+      return `<span class="cell-value ${cls}">${signedHours(v)}</span>`;
+    }
+    return `<span class="cell-value">${signedHours(v)}</span>`;
+  }
+
+  function renderStructure() {
+    const w = week();
+    const todayKey = key(new Date());
+    // Header
+    $("gridHeadRow").innerHTML = `<th scope="col" style="text-align:left;padding-left:18px">Day</th>` +
+      DAYS.map((d, i) => {
+        const date = addDays(weekStart, i);
+        const today = key(date) === todayKey;
+        return `<th scope="col" class="${today ? "today" : ""}"${today ? ' aria-current="date"' : ""}>${SHORT[i]}<br><span style="font-weight:400">${fmtDay.format(date)}</span></th>`;
+      }).join("") + `<th scope="col" class="total">Total</th>`;
+
+    // Body
+    let html = "";
+    for (const r of ROWS) {
+      if (r.group) { html += `<tr class="group-title"><th colspan="9" scope="colgroup">${r.group}</th></tr>`; continue; }
+      const cls = [r.calc ? "calc" : "", r.start ? "group-start" : "", r.end ? "group-end" : ""].join(" ");
+      const id = r.field || r.calc;
+      html += `<tr class="${cls}"><th scope="row">${r.label}${r.hint ? `<span class="hint">${r.hint}</span>` : ""}</th>`;
+      for (let i = 0; i < 7; i++) {
+        html += r.field
+          ? `<td>${inputHTML(r.field, i, r.kind, w[r.field][i], `${r.label}, ${DAYS[i]}`)}</td>`
+          : `<td data-calc="${id}" data-day="${i}"></td>`;
+      }
+      html += r.kind === "mod" ? `<td class="total"></td>` : `<td class="total" data-total="${id}"></td>`;
+      html += `</tr>`;
+    }
+    $("gridBody").innerHTML = html;
+
+    // Narrow: segmented control
+    $("daySeg").innerHTML = SHORT.map((s, i) =>
+      `<button type="button" data-seg="${i}" aria-pressed="${i === selectedDay}" aria-label="${DAYS[i]} ${fmtDay.format(addDays(weekStart, i))}">${s[0]}${s === "Thu" || s === "Sun" ? s[1] : ""}</button>`
+    ).join("");
+    renderDay();
+
+    // Week labels
+    const end = addDays(weekStart, 6);
+    $("weekRange").textContent = `${fmtDay.format(weekStart)} – ${fmtDayYear.format(end)}`;
+    const isThis = key(weekStart) === key(mondayOf(new Date()));
+    const diff = Math.round((weekStart - mondayOf(new Date())) / 864e5 / 7);
+    $("weekSub").textContent = isThis ? "This week" : diff === -1 ? "Last week" : diff === 1 ? "Next week" : diff < 0 ? `${-diff} weeks ago` : `In ${diff} weeks`;
+    $("thisWeek").hidden = isThis;
+    const rateText = money(db.rate);
+    $("titleRate").textContent = rateText;
+    $("subRate").textContent = rateText;
+    document.title = `${rateText} Flex Tracker · ${fmtDay.format(weekStart)}`;
+    renderCalcs();
+  }
+
+  function renderDay() {
+    const w = week();
+    const i = selectedDay;
+    const date = addDays(weekStart, i);
+    $("dayHead").textContent = `${DAYS[i]} ${fmtDay.format(date)}`;
+    const sections = [];
+    let cur = null;
+    for (const r of ROWS) {
+      if (r.group) { cur = { title: r.group, rows: [] }; sections.push(cur); continue; }
+      cur.rows.push(r);
+    }
+    $("dayDetail").innerHTML = sections.map(s => `
+      <h3 class="section-header">${s.title}</h3>
+      <div class="list">${s.rows.map(r => {
+        const inputId = `n-${r.field || r.calc}`;
+        if (r.field) {
+          return `<div class="row"><label for="${inputId}">${r.label}${r.hint ? `<br><span class="muted" style="font-size:var(--text-footnote)">${r.hint}</span>` : ""}</label>${
+            inputHTML(r.field, i, r.kind, w[r.field][i], `${r.label}, ${DAYS[i]}`).replace(/^<(input|select)/, `<$1 id="${inputId}"`)}</div>`;
+        }
+        return `<div class="row calc"><span class="row-label">${r.label}${r.hint ? `<br><span class="muted" style="font-size:var(--text-footnote);font-weight:400">${r.hint}</span>` : ""}</span><span class="row-value" data-calc="${r.calc}" data-day="${i}"></span></div>`;
+      }).join("")}
+      ${s.title === "Labour hours" ? `<div class="row"><span class="row-label">Result</span><span class="row-value" data-status-day="${i}"></span></div>` : ""}
+      </div>`).join("");
+  }
+
+  function renderCalcs() {
+    const t = weekCalc(week());
+    // Per-day calc cells (both layouts)
+    document.querySelectorAll("[data-calc]").forEach(el => {
+      const row = ROWS.find(r => r.calc === el.dataset.calc);
+      el.innerHTML = calcCell(row.kind, row.calc, t.days[+el.dataset.day]);
+    });
+    document.querySelectorAll("[data-status-day]").forEach(el => {
+      el.innerHTML = statusBadge(t.days[+el.dataset.statusDay].status);
+    });
+    // Totals column
+    const totals = {
+      fs: `<span class="cell-value">${money(t.fs)}</span>`,
+      as: t.as === null ? `<span class="cell-value muted">—</span>` : `<span class="cell-value">${money(t.as)}</span>`,
+      salesVar: calcCell("money", "salesVar", t),
+      fh: `<span class="cell-value">${hours(t.fh)}</span>`,
+      ah: t.ah === null ? `<span class="cell-value muted">—</span>` : `<span class="cell-value">${hours(t.ah)}</span>`,
+      hoursVar: calcCell("hours", "hoursVar", t),
+      target: calcCell("hours", "target", t),
+    };
+    document.querySelectorAll("[data-total]").forEach(el => { el.innerHTML = totals[el.dataset.total]; });
+
+    // Summary cards
+    const flex = $("sumFlex");
+    const icon = { within: "✓ ", over: "▲ ", on: "= ", none: "" }[t.status];
+    flex.innerHTML = `<span class="${STATUS_CLASS[t.status]}">${icon}${t.status === "none" ? "No actuals yet" : STATUS_TEXT[t.status]}</span>`;
+    $("sumFlexDetail").textContent = t.status === "none"
+      ? "Enter actual sales and hours to see how labour tracked sales."
+      : `Hours ${signedHours(t.hoursVar)} against ${signedHours(t.target)} allowed by sales.`;
+    if (t.salesVar === null) {
+      $("sumSales").innerHTML = `<span class="muted">—</span>`;
+      $("sumSalesDetail").textContent = `Forecast ${money(t.fs)}`;
+    } else {
+      $("sumSales").innerHTML = `<span class="${tone(t.salesVar)}">${signedMoney(t.salesVar)}</span>`;
+      $("sumSalesDetail").textContent = `${money(t.as)} actual vs ${money(t.fsReported)} forecast to date`;
+    }
+    if (t.hoursVar === null) {
+      $("sumHours").innerHTML = `<span class="muted">—</span>`;
+      $("sumHoursDetail").textContent = `Forecast ${hours(t.fh)} h`;
+    } else {
+      const cls = t.status === "over" ? "neg" : t.status === "within" ? "pos" : "";
+      $("sumHours").innerHTML = `<span class="${cls}">${signedHours(t.hoursVar)} h</span>`;
+      $("sumHoursDetail").textContent = `${hours(t.ah)} h actual vs ${hours(t.fhReported)} h forecast to date`;
+    }
+
+    // Day strip
+    $("daysStrip").innerHTML = t.days.map((d, i) => `
+      <button type="button" class="day-pill" data-pick="${i}" data-status="${d.status}" aria-pressed="${i === selectedDay}"
+        aria-label="${DAYS[i]}: ${STATUS_TEXT[d.status]}">
+        <span class="d">${SHORT[i]}</span><span class="dot" aria-hidden="true"></span><span class="s" aria-hidden="true">${STATUS_SHORT[d.status]}</span>
+      </button>`).join("");
+  }
+
+  function selectDay(i, focus) {
+    selectedDay = i;
+    document.querySelectorAll("[data-seg]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.seg === i)));
+    renderDay();
+    renderCalcs();
+    if (focus) {
+      const target = matchMedia("(max-width: 899px)").matches
+        ? $("dayHead")
+        : document.querySelector(`#gridBody [data-field="as"][data-day="${i}"]`);
+      if (target) { target.scrollIntoView({ block: "center", behavior: "smooth" }); if (target.focus && target.tagName === "INPUT") target.focus({ preventScroll: true }); }
+    }
+  }
+
+  // ---------- Events ----------
+  document.addEventListener("input", e => {
+    const el = e.target;
+    if (!el.dataset || !el.dataset.field) return;
+    const { field, day } = el.dataset;
+    setValue(field, +day, el.value.trim());
+    // Keep the twin input (other layout) in sync without re-rendering the focused one
+    document.querySelectorAll(`[data-field="${field}"][data-day="${day}"]`).forEach(o => { if (o !== el) o.value = el.value; });
+    renderCalcs();
+  });
+  document.addEventListener("change", e => {
+    const el = e.target;
+    if (el.classList && el.classList.contains("cell-input")) {
+      const n = num(el.value);
+      if (el.value.trim() !== "" && n === null) { toast("Enter a number"); el.value = ""; setValue(el.dataset.field, +el.dataset.day, ""); renderCalcs(); }
+    }
+  });
+  // Enter moves to the next day in the same row, like a spreadsheet
+  $("gridBody").addEventListener("keydown", e => {
+    if (e.key !== "Enter" || !e.target.matches(".cell-input")) return;
+    e.preventDefault();
+    const { field, day } = e.target.dataset;
+    const next = document.querySelector(`#gridBody [data-field="${field}"][data-day="${(+day + (e.shiftKey ? 6 : 1)) % 7}"]`);
+    if (next) { next.focus(); next.select(); }
+  });
+  document.addEventListener("click", e => {
+    const seg = e.target.closest("[data-seg]");
+    if (seg) return selectDay(+seg.dataset.seg, false);
+    const pill = e.target.closest("[data-pick]");
+    if (pill) return selectDay(+pill.dataset.pick, true);
+  });
+  function goWeek(n) { weekStart = n === 0 ? mondayOf(new Date()) : addDays(weekStart, 7 * n); renderStructure(); }
+  $("prevWeek").addEventListener("click", () => goWeek(-1));
+  $("nextWeek").addEventListener("click", () => goWeek(1));
+  $("thisWeek").addEventListener("click", () => { selectedDay = (new Date().getDay() + 6) % 7; goWeek(0); });
+
+  // Settings
+  function renderTeam() {
+    $("teamList").innerHTML = db.team.length ? db.team.map((n, i) => `
+      <div class="row"><span class="row-label">${esc(n)}</span>
+        <button class="btn btn--destructive-plain" type="button" data-remove="${i}" aria-label="Remove ${esc(n)}">Remove</button></div>`).join("")
+      : `<div class="row"><span class="row-label muted">No names yet</span></div>`;
+  }
+  $("settingsBtn").addEventListener("click", () => {
+    $("rateInput").value = db.rate;
+    renderTeam();
+    $("settings").showModal();
+  });
+  $("settings").addEventListener("close", () => renderStructure());
+  $("settings").addEventListener("click", e => {
+    if (e.target === $("settings")) $("settings").close(); // tap outside to dismiss
+    const rm = e.target.closest("[data-remove]");
+    if (rm) { db.team.splice(+rm.dataset.remove, 1); save(); renderTeam(); }
+  });
+  $("rateInput").addEventListener("input", e => {
+    const n = num(e.target.value);
+    if (n && n > 0) { db.rate = n; save(); }
+  });
+  $("addTeam").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("newName").value.trim();
+    if (!v) return;
+    if (db.team.some(n => n.toLowerCase() === v.toLowerCase())) { toast(`${v} is already on the list`); return; }
+    db.team.push(v); save(); $("newName").value = ""; renderTeam();
+  });
+  $("printBtn").addEventListener("click", () => { $("settings").close(); setTimeout(() => window.print(), 150); });
+  $("clearBtn").addEventListener("click", () => $("confirmClear").showModal());
+  $("confirmClear").addEventListener("close", () => {
+    if ($("confirmClear").returnValue === "clear") {
+      delete db.weeks[key(weekStart)]; save(); $("settings").close(); renderStructure(); toast("Week cleared");
+    }
+  });
+
+  // Export CSV (same layout as the spreadsheet)
+  $("exportBtn").addEventListener("click", () => {
+    const w = week(), t = weekCalc(w);
+    const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+    const r2 = n => (n === null ? "" : (Math.round(n * 100) / 100).toString());
+    const rows = [
+      ["Day", ...DAYS.map((d, i) => `${d} ${key(addDays(weekStart, i))}`), "Total"],
+      ["Forecast Sales", ...t.days.map(d => r2(d.fs)), r2(t.fs)],
+      ["Actual Sales", ...t.days.map(d => r2(d.as)), r2(t.as)],
+      ["Variance", ...t.days.map(d => r2(d.salesVar)), r2(t.salesVar)],
+      [],
+      ["Forecast Hours", ...t.days.map(d => r2(d.fh)), r2(t.fh)],
+      ["Actual Hours", ...t.days.map(d => r2(d.ah)), r2(t.ah)],
+      ["Variance", ...t.days.map(d => r2(d.hoursVar)), r2(t.hoursVar)],
+      ["Target Variance", ...t.days.map(d => r2(d.target)), r2(t.target)],
+      ["Flex Result", ...t.days.map(d => STATUS_TEXT[d.status]), STATUS_TEXT[t.status]],
+      [],
+      ["MOD AM", ...w.am], ["MOD PM", ...w.pm],
+    ];
+    const csv = rows.map(r => r.map(cell).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `flex-tracker-${key(weekStart)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("CSV exported");
+  });
+
+  let toastTimer;
+  function toast(msg) {
+    const el = $("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  // Keep in sync across tabs
+  addEventListener("storage", e => { if (e.key === STORE) { db = load(); renderStructure(); } });
+
+  renderStructure();
+})();
+</script>
+</body>
+</html>
